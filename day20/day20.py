@@ -1,7 +1,6 @@
 import os.path
 import os
 import sys
-from collections import deque
 
 dir_path = os.path.dirname(os.path.realpath(__file__))
 sys.path.append(os.path.join(dir_path, '..', 'utils'))
@@ -22,20 +21,24 @@ def union_intervals(blacklist: list[range]) -> list[range]:
         return blacklist
 
     done: list[range] = []
-    q = deque(sorted(blacklist, key=lambda x: (x.start, x.stop)))
+    q = sorted(blacklist, key=lambda x: (x.start, x.stop), reverse=True)
+    i1 = q.pop()
     while q:
-        if len(q) == 1:
-            done.append(q.pop())
-            break
+        i2 = q.pop()
 
         # its sorted: i1.start <= i2.start
-        i1, i2 = q.popleft(), q.popleft()
         if i2.start <= i1.stop:
             merged = range(i1.start, max(i1.stop, i2.stop))
-            q.appendleft(merged)
+            i1 = merged
         else:  # disjoint
             done.append(i1)
-            q.appendleft(i2)
+            i1 = i2
+
+        if len(q) == 0:
+            # leftover
+            done.append(i1)
+            break
+
     return done
 
 
@@ -45,7 +48,7 @@ def lowest_ip(blacklist: list[range]) -> int:
 
 
 def number_allowed(blacklist: list[range]) -> int:
-    res = 2**32 - sum(len(r) for r in blacklist)
+    res = 2**32 - sum(map(len,blacklist))
     return res
 
 
